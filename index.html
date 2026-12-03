@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="page-case-study locked">
 
 <!-- =====================================================================
      HEADER
@@ -70,6 +70,17 @@
               Watch Recording
               <span class="hero-watch-duration">(0–20 min)</span>
             </a>
+          </div>
+          <div class="hero-gate" id="gate">
+            <label class="hero-gate-label" for="gate-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Enter password to view case study
+            </label>
+            <div class="hero-gate-row">
+              <input class="hero-gate-input" id="gate-input" type="password" placeholder="Password" aria-label="Password" />
+              <button class="hero-gate-btn" type="button" id="gate-btn">Unlock</button>
+            </div>
+            <div class="hero-gate-error" id="gate-error">Incorrect password. Please try again.</div>
           </div>
           <div class="hero-scroll">
             <span>Scroll to explore</span>
@@ -551,6 +562,40 @@
      JAVASCRIPT
 ===================================================================== -->
 <script>
+  /* ─── Password gate (client-side only) ─── */
+  const PASSWORD = 'gb360';
+  const gateBtn   = document.getElementById('gate-btn');
+  const gateInput = document.getElementById('gate-input');
+  const gateError = document.getElementById('gate-error');
+
+  function unlock() {
+    document.body.classList.remove('locked');
+    gateError.classList.remove('show');
+    try { sessionStorage.setItem('gb360_case_study_unlocked', '1'); } catch (e) {}
+  }
+
+  function tryUnlock() {
+    if (gateInput.value.trim() === PASSWORD) {
+      unlock();
+      gateInput.blur();
+    } else {
+      gateError.classList.add('show');
+      gateInput.value = '';
+      gateInput.focus();
+    }
+  }
+
+  try {
+    if (sessionStorage.getItem('gb360_case_study_unlocked') === '1') {
+      document.body.classList.remove('locked');
+    }
+  } catch (e) {}
+
+  gateBtn.addEventListener('click', tryUnlock);
+  gateInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); }
+  });
+
   /* ── Example data ── */
   const EXAMPLES = [
     {
